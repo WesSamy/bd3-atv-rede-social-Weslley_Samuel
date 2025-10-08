@@ -1,0 +1,239 @@
+/* ======================================= */
+/* 1. VARIÁVEIS E ESTILOS GLOBAIS (Minimalismo e UI/UX) */
+/* ======================================= */
+
+:root {
+    --primary-color: #0e3053; /* Azul moderno para destaque/botões */
+    --accent-color: #28a745;  /* Verde de sucesso */
+    --background-light: #b4b9be; /* Fundo muito claro */
+    --card-background: #999393; /* Fundo dos posts */
+    --text-color: #e6f0fa;    /* Texto escuro padrão */
+    --border-color: #b8b9bb;  /* Borda sutil */
+    --shadow-subtle: 0 2px 4px rgba(0, 0, 0, 0.05); /* Sombra leve */
+    --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--background-light); /* Fundo muito claro */
+    margin: 0;
+    padding: 0;
+    color: var(--text-color);
+}
+
+/* Remove margens padrão de alguns elementos */
+html, body, h1, h4, p {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* ======================================= */
+/* 2. CABEÇALHO (Minimalista e Clean) */
+/* ======================================= */
+
+.header_container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    /* Cor de fundo: Trocando o azul vibrante por um tom mais profissional */
+    background-color: var(--primary-color); 
+    color: var(--card-background); /* Texto branco */
+    font-weight: 600; /* Levemente mais fino que 'bold' */
+    padding: 20px 0; /* Espaçamento reduzido para visual clean */
+    box-shadow: var(--shadow-subtle);
+}
+
+.header_container img {
+    width: 40px; /* Ícone menor */
+    margin-right: 15px;
+}
+
+.header_container h1 {
+    font-size: 1.8em; /* Fonte mais controlada */
+}
+
+/* ======================================= */
+/* 3. BOTÃO POSTAR (CTA) */
+/* ======================================= */
+
+.button_post_container {
+    background-color: transparent; /* Fundo transparente */
+    text-align: right;
+    padding: 10px 20px; /* Mais padding nas laterais */
+    margin-top: 15px; /* Mais espaço acima */
+}
+
+.button_post_container button {
+    background-color: var(--accent-color); /* Verde de sucesso */
+    color: var(--text-color);
+    font-weight: bold;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    width: auto; /* O botão se ajusta ao texto */
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.button_post_container button:hover {
+    background-color: #1e7e34; /* Tom mais escuro no hover */
+}
+
+/* ======================================= */
+/* 4. CONTEÚDO E POSTS (Cards Modernos) */
+/* ======================================= */
+
+.posts_container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: transparent; /* Fundo transparente */
+    margin-top: 5px;
+    padding: 20px;
+}
+
+.post-item { /* Trocando .post_container para o nome mais semântico .post-item */
+    width: 100%;
+    max-width: 650px; /* Limite de largura para melhor leitura (UX) */
+    background-color: var(--card-background);
+    border: 1px solid var(--border-color); /* Borda mais sutil */
+    border-radius: 8px; /* Cantos mais arredondados */
+    padding: 20px;
+    margin-bottom: 20px; /* Mais espaço entre os posts */
+    box-shadow: var(--shadow-subtle);
+    position: relative;
+}
+
+.post-item h4 {
+    font-size: 1.1em;
+    color: var(--primary-color); /* Destaque para o nome do usuário */
+    margin-bottom: 5px;
+}
+
+.post-item p {
+    text-align: left;
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+
+.post-item span.post-date {
+    display: block;
+    font-size: 0.8em;
+    color: #6c757d; /* Cinza suave */
+    font-weight: normal;
+    text-align: right;
+}
+
+
+.btn-delete {
+    background-color: #dc3545; /* Vermelho de perigo */
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 0.8em;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    /* Posição no canto inferior direito para não interferir na leitura */
+    position: absolute; 
+    right: 20px; 
+    bottom: 20px;
+}
+
+.btn-delete:hover {
+    background-color: #c82333;
+}
+
+/* Linha separadora removida, o espaçamento do post-item é suficiente */
+hr[data-hr-id] {
+    display: none; 
+}
+
+/* 5. FORMULÁRIO MODAL */
+
+.modal {
+  /* Mantido o CSS padrão */
+  display: none;
+  position: fixed;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgb(0,0,0);
+  background-color: rgba(0,0,0,0.4);
+}
+
+.modal-content {
+  background-color: var(--card-background);
+  margin: 10% auto; /* Ajustado para centralizar melhor */
+  padding: 30px;
+  border: none; /* Removendo borda */
+  border-radius: 10px;
+  width: 90%;
+  max-width: 600px; /* Limite máximo para modal */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.close {
+  color: var(--primary-color);
+  font-size: 36px; /* Ícone de fechar maior */
+  font-weight: 300;
+  line-height: 1;
+  float: right;
+  transition: color 0.2s;
+}
+
+.close:hover,
+.close:focus {
+  color: var(--text-color);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.form_post_container{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    flex-direction: column;    
+}
+
+.form_post_container h4 {
+    font-size: 1.5em;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+}
+
+.form_post_container input,
+.form_post_container textarea {
+    margin: 10px 0;
+    padding: 12px;
+    width: 100%;
+    max-width: 500px;
+    border-radius: 5px;
+    border: 1px solid var(--border-color);
+    box-sizing: border-box; /* Garante que padding e borda não aumentem o width */
+    font-size: 1em;
+}
+
+.form_post_container button {
+    background-color: var(--primary-color);
+    color: var(--card-background);
+    font-weight: bold;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    width: 150px;
+    margin-top: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.form_post_container button:hover {
+    background-color: #0056b3;
+}

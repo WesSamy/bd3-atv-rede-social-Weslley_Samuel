@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+
+<html lang="pt-br">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATIVIDADE - REDE SOCIAL</title>
+
+    <link rel="stylesheet" href="./styles.css">
+    
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+</head>
+
+<body>
+
+    <script src="socket.io/socket.io.js"></script>
+    
+    <div class="header_container">
+        <img src="./images/rede.png" />
+        <h1>ATIVIDADE - REDE SOCIAL</h1>
+    </div>
+
+    <div class="button_post_container">
+        <button name="btn_post" id="btn_post">POST</button>
+    </div>
+
+    <div class="posts_container"></div>
+
+    <div id="myModal" class="modal">
+        
+        <div class="modal-content">
+
+            <span class="close">&times;</span>
+            
+            <div class="form_post_container">
+
+                <h4>FAÇA UM POST</h4>
+
+                <form name="frm_post" id="frm_post">
+
+                    <input type="text" name="txt_titulo" id="txt_titulo" placeholder="SEU NOME" required>
+                    <br />
+                    <input type="text" name="txt_post" id="txt_post"  placeholder="TEXTO DO POST" required>
+                    <br />
+                    <button type="submit" name="btn_postar" id="btn_postar">POSTAR</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+    <script>
+
+
+        let btn = document.getElementById('btn_post');
+        let modal = document.getElementById("myModal");
+        let span = document.getElementsByClassName("close")[0];
+
+        btn.addEventListener('click', function (event) {
+            event.preventDefault();
+             modal.style.display = "block";
+        });
+
+        span.addEventListener('click', function(event){
+            modal.style.display = "none";
+        });
+
+        function getTimestamp() {
+            const now = new Date();
+            const date = now.toLocaleDateString('pt-BR');
+            const time = now.toLocaleTimeString('pt-BR');
+            return `${date} - ${time}`;
+        }
+        
+        function renderPost(data) {
+            const postsContainer = document.querySelector('.posts_container');
+
+            // Usa o _id do MongoDB para identificar o post no DOM
+            const postId = data._id; 
+            
+            const postHTML = `
+                <div class="post-item" data-post-id="${postId}">
+                    <h4 class="post-title">${data.usuario}</h4>
+                    <p class="post-content">${data.mensagem}</p>
+                    <span class="post-date">${data.data_hora}</span>
+                    
+                    ${postId ? `<button class="btn-delete" data-delete-id="${postId}">Apagar</button>` : ''}
+                </div>
+                <hr data-hr-id="${postId}"/>
+            `;
+
+            postsContainer.insertAdjacentHTML('afterbegin', postHTML);
+
+            // Anexa o evento de clique ao botão de Apagar
+            if (postId) {
+                const newButton = postsContainer.querySelector(`[data-delete-id="${postId}"]`);
+                
+                newButton.addEventListener('click', function() {
+                    if (confirm(`Tem certeza que deseja apagar o post de ${data.usuario}?`)) {
+                        // Envia o ID do post para o servidor para ser deletado
+                        socket.emit('deleteMessage', postId);
+                    }
+                });
+            }
+        }
+
+        const socket = io();
+
+        // 1. Recebe a lista de mensagens antigas
+        socket.on('previousMessage', (messages) => {
+            document.querySelector('.posts_container').innerHTML = ''; 
+            
+            for (let message of messages) {
+                renderPost(message);
+            }
+        });
+
+        socket.on('receivedMessage', (message) => {
+            renderPost(message);
+        });
+
+        socket.on('messageDeleted', (messageId) => {
+            const postElement = document.querySelector(`[data-post-id="${messageId}"]`);
+            const hrElement = document.querySelector(`[data-hr-id="${messageId}"]`);
+            
+            if (postElement) {
+                postElement.remove();
+                if (hrElement) hrElement.remove();
+            }
+        });
+
+        const postForm = document.getElementById('frm_post');
+
+        postForm.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+
+            const usuarioInput = document.getElementById('txt_titulo');
+            const mensagemInput = document.getElementById('txt_post');
+
+            const dataToSend = {
+                usuario: usuarioInput.value.trim(),
+                mensagem: mensagemInput.value.trim(),
+                data_hora: getTimestamp() 
+            };
+
+            if (dataToSend.usuario && dataToSend.mensagem) {
+                // Emite o evento 'sendMessage' para o back-end
+                socket.emit('sendMessage', dataToSend);
+
+                // Limpa o formulário e fecha o modal
+                postForm.reset();
+                modal.style.display = "none";
+            } else {
+                alert('Preencha todos os campos!');
+            }
+        });
+    </script>
+</html>
